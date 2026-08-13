@@ -105,7 +105,7 @@ def PCE_white(df, sex):
                            ln_sbp_v,
                            smk_v,
                            ln_age_smk_v,
-                           dm))
+                           dm_v))
         #print(np.sum(male, axis=1))
         risk = (1- (0.9144**np.exp(np.sum(male, axis=1) - 61.18)))
         return risk
@@ -137,7 +137,7 @@ def PCE_white(df, sex):
                            ln_sbp_v,
                            smk_v,
                            ln_age_smk_v,
-                           dm))
+                           dm_v))
         #print(female)
         risk = (1- (0.9665**np.exp(np.sum(female, axis=1) - (-29.18))))
         #print(risk)
@@ -203,7 +203,7 @@ def KRPM(df, sex):
                            ln_age_sbp_v,
                            smk_v,
                            ln_age_smk_v,
-                           dm))
+                           dm_v))
         risk = (1- (0.96427**np.exp(np.sum(male, axis=1) - 87.556)))
         return risk
     
@@ -242,7 +242,7 @@ def KRPM(df, sex):
                                ln_sbp_v,
                                ln_age_sbp_v,
                                smk_v,
-                               dm))
+                               dm_v))
             risk = (1- (0.96963**np.exp(np.sum(female, axis=1) - 24.881)))
             #print(risk)
             return risk
@@ -319,4 +319,3 @@ def SCORE(df, sex):
         risk_row = 1-np.exp(-np.exp(-0.7380+(0.7019*np.log(-np.log(1-risk_estim)))))
         return risk_row
 
-    

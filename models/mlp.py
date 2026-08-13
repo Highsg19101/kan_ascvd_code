@@ -35,8 +35,7 @@ class MLP(nn.Module):
         x :  torch tensor
             The inputs to the model.
         """
-        s = nn.Softmax(dim=1)
         for i, lay in enumerate(self.layers):
             x = lay(x)
         output = self.output(x)
-        return s(output)
+        return output

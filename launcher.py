@@ -128,7 +128,7 @@ def kan_launcher(train, valid, test, seed, var_mode, kan_opt, device, path_guide
                             True, # Model Figure Save
                            )
     fit_results, kan, scaler = KANtrainer.fit(pd.concat([train[0],valid[0]]).reset_index(drop=True), # train + valid = whole training set
-                                              test)
+                                              valid[0])
     auroc, auprc, kan_formula, kan_output = KANtrainer.eval(kan, test, scaler)
     result_write = f"AUC: {auroc}\nAUPRC: {auprc}\nFormula: {kan_formula}"
     with open(path_guide.kan_weight, "w") as txt_file:
@@ -244,7 +244,5 @@ if __name__ == "__main__":
     parser.add_argument('--var_type', type=str, default='EXTEND', help="Input wheter the PRIMARY or EXTEND")
     args = parser.parse_args()
     main(args)
-
-
 
 
