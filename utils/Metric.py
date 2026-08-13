@@ -22,18 +22,17 @@ class Metric:
                'x^5', '1/x', '1/x^2','1/x^3','1/x^4','1/x^5','x^0.5','x^1.5','1/sqrt(x)']
         kan.auto_symbolic(lib=lib, verbose=0)
         formula1, formula2 = kan.symbolic_formula()[0]
-        
-        prob = []
-        var_arr = []
-        
-        for sym in formula2.free_symbols:
-            var_arr.append(str(sym))
-        var_arr.sort(key=lambda x: int(x.split('_')[1]))
-        var_symbol_str = ' '.join(var_arr)
-        f = sp.lambdify(sp.symbols(var_symbol_str), formula2, "numpy")
-        formula_output = f(*[X[:, i] for i in range(len(var_arr))])
-        final_output = torch.sigmoid(torch.tensor(formula_output))
-        return final_output, formula2
+        log_odds_formula = formula2 - formula1
+        var_arr = sorted(log_odds_formula.free_symbols,
+                         key=lambda sym: int(str(sym).split('_')[1]))
+        if var_arr:
+            f = sp.lambdify(var_arr, log_odds_formula, "numpy")
+            feature_ids = [int(str(sym).split('_')[1]) - 1 for sym in var_arr]
+            formula_output = f(*[X[:, i] for i in feature_ids])
+        else:
+            formula_output = np.full(X.shape[0], float(log_odds_formula))
+        final_output = torch.sigmoid(torch.as_tensor(formula_output))
+        return final_output, log_odds_formula
 
     def get_auroc_and_auprc(self, 
                             output: np.array or torch.tensor,
@@ -81,8 +80,5 @@ class Metric:
 
     def foo(self):
         pass
-
-
-
 
 

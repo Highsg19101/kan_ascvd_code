@@ -170,6 +170,7 @@ class MLPTrainer:
             y = torch.tensor(tr_y).long().to(self.device)
         elif type(tr_y) == torch.Tensor:
             y = tr_y.long().to(self.device)
+        opt.zero_grad()
         output = mlp(X)
         loss = loss_fn(output, y[:,1]) # if CRE
         loss.backward()
@@ -193,7 +194,8 @@ class MLPTrainer:
         te_X = torch.tensor(te_X).to(torch.float).to(self.device)
 
         mlp.eval()
-        mlp_output = mlp(te_X).detach().cpu().numpy()
+        mlp_logits = mlp(te_X)
+        mlp_output = torch.softmax(mlp_logits, dim=1).detach().cpu().numpy()
         auroc, auprc = metric.get_auroc_and_auprc(mlp_output[:,1], 
                                                   te_y,
                                                   save_path = './results/figures/',
@@ -239,7 +241,6 @@ class MLPTrainer:
             progress_bar.update(1)
         
         return val_loss, best_epoch, self.scaler, mlp
-
 
 
 
